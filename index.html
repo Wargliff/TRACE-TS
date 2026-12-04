@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TRACE-TS</title>
+<meta name="description" content="TRACE-TS: attribution-grounded, traceable sensor-language reasoning for human activity understanding.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE  academic project page, same family as the RETAIN page: calm, exact, no pitch
+   IDEA   a paper's companion: one recorded moment, the traces written about it, then the evidence
+   PICTURE the drinking clip with a live timeline of the 0.8 s sensor window, beside the headline numbers
+   COLOUR warm paper ground, near-black ink, one crimson for the sensor window and our rows
+   TYPE   Spectral for display, IBM Plex Sans for text, IBM Plex Mono for channel names
+   LAYOUT centred title block; clip + facts on one row (stacked under 820px); prose at 68ch, figures and tables full width */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fbfaf7, #15181c);
+  --surface: light-dark(#ffffff, #1c2025);
+  --fg: light-dark(#1d2126, #e8e6e1);
+  --muted: light-dark(#5b6470, #9aa3ad);
+  --rule: light-dark(#e3e0d8, #2e343b);
+  --accent: light-dark(#b3202c, #f07a82);
+  --accent-soft: light-dark(#f8e7e7, #3a1d21);
+  --gesture: light-dark(#c9d9ee, #2b3f58);
+  --s1: light-dark(#f1ebe1, #2a2620);
+  --s2: light-dark(#e4ede2, #222b22);
+  --s3: light-dark(#dfe7f0, #1f2731);
+  --code-bg: light-dark(#f3f1ec, #20252b);
+  --display: "Spectral", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 17px/1.65 var(--body); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.prose { max-width: 68ch; margin-inline: auto; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+img, video { max-width: 100%; height: auto; display: block; }
+sup { line-height: 0; }
+
+/* hero */
+header.hero { padding-block: 64px 28px; text-align: center; }
+h1 { font: 700 clamp(44px, 8vw, 76px)/1 var(--display); letter-spacing: -.01em; margin: 0 0 12px; }
+h1 .mark { color: var(--accent); }
+.subtitle { font: 500 clamp(19px, 2.6vw, 25px)/1.35 var(--display); margin: 0 auto; max-width: 34ch; text-wrap: balance; }
+.authors { margin: 26px auto 4px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; font-size: 17px; }
+.affil { color: var(--muted); font-size: 15px; display: grid; gap: 2px; justify-items: center; }
+.venue { color: var(--muted); font-size: 15px; margin: 10px 0 0; }
+.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 999px; background: var(--fg); color: var(--bg); text-decoration: none; font: 500 15px/1 var(--body); border: 1px solid var(--fg); transition: transform .15s ease; }
+.btn:hover { transform: translateY(-1px); }
+.btn svg { width: 16px; height: 16px; fill: currentColor; }
+
+/* teaser: clip + facts */
+.teaser { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 34px; align-items: center; padding-block: 18px 6px; }
+.clip { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 12px; }
+.screen { position: relative; border-radius: 6px; overflow: hidden; background: #000; aspect-ratio: 4 / 3; }
+.screen video { width: 100%; height: 100%; object-fit: cover; }
+.screen::after { content: ""; position: absolute; inset: 0; border: 5px solid var(--accent); border-radius: 6px; opacity: 0; pointer-events: none; }
+.wintag { position: absolute; left: 10px; top: 10px; background: var(--accent); color: #fff; font: 500 13px/1 var(--body); padding: 6px 9px; border-radius: 4px; opacity: 0; }
+.clip.inwin .screen::after, .clip.inwin .wintag { opacity: 1; }
+.track { position: relative; height: 14px; margin: 14px 2px 0; background: var(--rule); border-radius: 3px; cursor: pointer; }
+.track .ges { position: absolute; top: 0; bottom: 0; background: var(--gesture); }
+.track .win { position: absolute; top: -4px; bottom: -4px; background: var(--accent); border-radius: 2px; }
+.track .head { position: absolute; top: -8px; bottom: -8px; width: 3px; margin-left: -1px; background: var(--fg); border-radius: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: 14px; color: var(--muted); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.ctrl { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.ctrl button { font: 500 14px/1 var(--body); min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); cursor: pointer; }
+.ctrl button:hover { border-color: var(--fg); }
+figcaption { color: var(--muted); font-size: 14px; line-height: 1.5; margin-top: 12px; }
+.side { display: grid; gap: 26px; }
+.said { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; }
+.said a { font-size: 14.5px; }
+.said .act { margin: 10px 0 8px; }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 20px 16px; align-items: center; }
+.fact { display: contents; }
+.fact b { font: 600 30px/1.1 var(--display); color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fact span { color: var(--muted); font-size: 15px; line-height: 1.45; }
+
+/* sections */
+section { padding-block: 46px 8px; }
+h2 { font: 600 30px/1.2 var(--display); margin: 0 0 18px; text-wrap: balance; display: flex; align-items: baseline; gap: 14px; }
+h2::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+h3 { font: 600 19px/1.3 var(--display); margin: 0 0 6px; }
+p { margin: 0 0 14px; }
+.abstract p { font-size: 17.5px; }
+.note { color: var(--muted); font-size: 14px; line-height: 1.5; margin-top: 8px; }
+
+/* reasoning graphs (same visual language as the poster's output graph) */
+.gfig { margin: 18px 0 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 18px 20px 20px; }
+.gfig.ours { border-color: color-mix(in srgb, var(--accent) 45%, var(--rule)); }
+.gtitle { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0 0 16px; color: inherit; font-size: inherit; }
+.gtitle h3 { margin: 0; }
+.gtitle span { color: var(--muted); font-size: 14px; }
+.graph { --edge: light-dark(#9aa0a8, #5f6872); --node-line: light-dark(#b9b9b9, #4a525b); --pill: light-dark(#f1f0ec, #252a30);
+  position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.3fr) max-content; column-gap: 40px; row-gap: 18px; align-items: center; }
+.graph > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.edges path.e { fill: none; stroke: var(--edge); stroke-width: 1.3; }
+.edges path.e.lit { stroke: var(--accent); stroke-width: 2; }
+.edges marker path { fill: var(--edge); }
+.edges marker.lit path { fill: var(--accent); }
+.og { grid-column: 1; display: grid; gap: 8px; }
+.node { position: relative; z-index: 1; background: var(--surface); border: 1px solid var(--node-line); border-radius: 6px; padding: 6px 10px 8px; font-size: 14px; line-height: 1.42; }
+.node .hd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 13px; margin-bottom: 2px; }
+.node .hd b { color: var(--accent); font-weight: 600; }
+.node .hd .ch { font: 500 12.5px/1.3 var(--mono); overflow-wrap: anywhere; }
+.node .hd .cf { margin-left: auto; color: var(--muted); white-space: nowrap; }
+.node .hd .on { font-weight: 600; }
+.node.inf, .node.syn { border-color: var(--fg); }
+.node.inf { grid-column: 2; font-size: 14.5px; cursor: default; }
+.node.inf:hover, .node.inf:focus-visible { background: var(--accent-soft); }
+.node.syn { grid-column: 3; }
+.node.lit { border-color: var(--accent); background: var(--accent-soft); }
+.actn { grid-column: 4; position: relative; z-index: 1; background: var(--accent); color: #fff; font: 600 14.5px/1.25 var(--body); padding: 9px 12px; border-radius: 6px; white-space: nowrap; }
+.unc { grid-column: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(12em, 1fr)); gap: 6px; }
+.unc .pill { background: var(--pill); border-radius: 5px; padding: 4px 8px; font-size: 12.5px; color: var(--muted); }
+.unc .pill b { font-weight: 600; margin-right: 6px; }
+.unc .pill span { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+.unc p { grid-column: 1 / -1; margin: 2px 0 0; font-size: 12.5px; color: var(--muted); text-align: center; }
+
+/* method */
+.figure-band { margin: 10px 0 20px; background: #fff; border-radius: 10px; padding: 12px; border: 1px solid var(--rule); }
+.stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.stage { border-radius: 10px; padding: 18px 18px 6px; }
+.stage.a { background: var(--s1); } .stage.b { background: var(--s2); } .stage.c { background: var(--s3); }
+.stage .tag { display: block; color: var(--muted); font-size: 14px; margin-bottom: 6px; }
+.stage p { font-size: 15.5px; line-height: 1.55; }
+.eq { text-align: center; font: 400 17px/1.6 var(--display); margin: 22px 0 4px; }
+.eq i { font-style: italic; }
+
+/* tables */
+.table-scroll { overflow-x: auto; margin: 8px 0 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+.wide table { min-width: 760px; }
+th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+thead th { font: 500 13px/1.3 var(--body); color: var(--muted); border-bottom: 1.5px solid var(--fg); }
+td { font-variant-numeric: tabular-nums; }
+tr.grp td { font: 600 13.5px/1.3 var(--body); color: var(--muted); border-bottom: 0; padding-top: 16px; }
+tr.ours td { background: var(--accent-soft); }
+tr.ours td:first-child { font-weight: 600; }
+td .best { font-weight: 700; }
+td .second { text-decoration: underline; text-underline-offset: 3px; }
+td .gap { color: var(--accent); font-weight: 600; }
+.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; align-items: start; margin-top: 8px; }
+.ratings { display: grid; gap: 10px; margin: 6px 0 14px; }
+.rating { display: grid; grid-template-columns: 7em minmax(0, 1fr) 3.2em; gap: 10px; align-items: center; font-size: 15px; }
+.bar { height: 10px; background: var(--rule); border-radius: 5px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.rating b { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* references, bibtex */
+a.cite { color: var(--muted); text-decoration: none; font-size: .82em; }
+a.cite:hover, a.cite:focus-visible { color: var(--accent); text-decoration: underline; }
+.refs { padding-left: 1.6em; display: grid; gap: 8px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.refs li:target { color: var(--fg); }
+.bib { position: relative; }
+pre { background: var(--code-bg); border-radius: 10px; padding: 18px 20px; overflow-x: auto; font: 400 14px/1.55 var(--mono); margin: 0; }
+.copy { position: absolute; top: 10px; right: 10px; font: 500 13px/1 var(--body); padding: 8px 12px; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--fg); cursor: pointer; }
+footer { padding-block: 48px 40px; color: var(--muted); font-size: 14px; text-align: center; }
+
+@media (max-width: 820px) {
+  .teaser, .two-col { grid-template-columns: minmax(0, 1fr); }
+  .stages { grid-template-columns: minmax(0, 1fr); }
+  header.hero { padding-block: 40px 20px; }
+}
+@media (max-width: 900px) {
+  .graph { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+  .graph > * { grid-column: 1 !important; grid-row: auto !important; }
+  .graph > svg { display: none; }
+  .graph .node.inf { margin: 0 0 12px 22px; }
+  .graph .node.syn, .graph .actn { margin-left: 44px; }
+  .graph .actn { justify-self: start; white-space: normal; }
+  .graph .unc { margin-bottom: 12px; }
+}
+@media (max-width: 600px) {
+  table { font-size: 13.5px; }
+  th, td { padding: 7px 6px; }
+  .fact b { font-size: 26px; }
+  .authors { font-size: 15px; gap: 4px 12px; }
+  .gfig { padding: 14px 12px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="hero wrap">
+  <h1><span class="mark">TRACE</span>-TS</h1>
+  <p class="subtitle">Attribution-Grounded and Traceable Sensor-Language Reasoning for Human Activity Understanding</p>
+  <div class="authors">
+    <span>Sparsh Rastogi<sup>1,2,*,†</sup></span>
+    <span>Tanmay Kumar<sup>1,*</sup></span>
+    <span>Baiyu Chen<sup>1,*</sup></span>
+    <span>Jatin Bedi<sup>2</sup></span>
+    <span>Zechen Li<sup>1</sup></span>
+    <span>Flora D. Salim<sup>1,†</sup></span>
+  </div>
+  <div class="affil">
+    <span><sup>1</sup>University of New South Wales &nbsp; <sup>2</sup>Thapar Institute of Engineering and Technology</span>
+    <span><sup>*</sup>Equal contribution &nbsp; <sup>†</sup>Corresponding authors</span>
+  </div>
+  <p class="venue">NeurIPS 2026 Workshop on Foundation Models for Temporal Systems</p>
+  <nav class="links" aria-label="Paper links">
+    <a class="btn" href="https://arxiv.org/pdf/2608.00200" aria-label="Paper PDF on arXiv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM14 3.5V8h4.5"/></svg>Paper</a>
+    <a class="btn" href="https://arxiv.org/abs/2608.00200" aria-label="arXiv page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v2H4zm0 7h16v2H4zm0 7h10v2H4z"/></svg>arXiv</a>
+    <a class="btn" href="https://github.com/SparshRastogi/TRACE-TS" aria-label="Code on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>Code</a>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <div class="teaser">
+    <figure class="clip" id="clip">
+      <div class="screen">
+        <video id="video" src="static/videos/drink_s9025.mp4" poster="static/videos/drink_s9025.jpg" muted loop playsinline preload="auto"
+               aria-label="Side-view video of a seated person who picks up a cup from the table and drinks from it."></video>
+        <span class="wintag">Sensor window</span>
+      </div>
+      <div class="track" id="track" role="slider" tabindex="0" aria-label="Video position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span class="ges" id="ges"></span><span class="win" id="win"></span><span class="head" id="head"></span>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i>0.8 s window the model receives</span>
+        <span><i style="background:var(--gesture)"></i>Annotated drinking gesture</span>
+      </div>
+      <div class="ctrl">
+        <button type="button" id="play">Pause</button>
+        <button type="button" id="slow">Replay the window at quarter speed</button>
+      </div>
+      <figcaption>Drinking from a cup, from an Opportunity++ <a class="cite" href="#ref-oppp">[1]</a> test recording. TRACE-TS receives all 79 wearable sensor channels over the red span (24 steps, 0.8 s). The video is shown for reference and is not an input.</figcaption>
+    </figure>
+    <div class="side">
+      <div class="facts">
+        <div class="fact"><b>84.43%</b><span>average accuracy across seven wearable activity benchmarks, with 81.24% macro-F1</span></div>
+        <div class="fact"><b>+17.96</b><span>macro-F1 points over the strongest LLM-based method, SensorLLM</span></div>
+        <div class="fact"><b>4.26&nbsp;/&nbsp;5</b><span>overall rating of the generated reasoning by five human experts</span></div>
+      </div>
+      <div class="said" id="said">
+        <h3>TRACE-TS on this clip</h3>
+        <p class="syn" id="said-syn"></p>
+        <p class="act">Activity: <span id="said-act"></span></p>
+        <a href="#window">Full trace and the teacher's reference</a>
+      </div>
+    </div>
+  </div>
+
+  <section id="window">
+    <div class="prose">
+      <h2>Reasoning for this window</h2>
+      <p>Each trace is a graph: observations about the sensor signal, inferences that cite them, a synthesis built on the inferences, and the activity. The teacher's reference was written from attribution evidence for this window. TRACE-TS wrote its own from the full sensor window, without attribution or the teacher.</p>
+      <p>Both describe a quick lift of the arm followed by the cup being brought to the mouth, which is what happens inside the red span of the video. Point at an inference to highlight the observations it rests on.</p>
+    </div>
+    <figure class="gfig ours">
+      <figcaption class="gtitle"><h3>TRACE-TS output</h3><span>Gemma 4 4B student, generated from the full sensor window</span></figcaption>
+      <div class="graph" id="g-model"></div>
+    </figure>
+    <figure class="gfig">
+      <figcaption class="gtitle"><h3>Teacher reference</h3><span>Qwen 3.5-122B-A10B, written from attribution evidence</span></figcaption>
+      <div class="graph" id="g-teacher"></div>
+    </figure>
+  </section>
+
+  <section class="abstract prose" id="abstract">
+    <h2>Abstract</h2>
+    <p>Wearable sensors capture fine-grained motion patterns that support rich behavioral understanding, yet most existing methods reduce these signals to activity labels. Recent LM-based approaches generate natural-language explanations for sensor data, but their reasoning is weakly grounded in the underlying signal, leading to fluent yet unverifiable explanations.</p>
+    <p>We introduce TRACE-TS (Traceable Reasoning with Attribution-Grounded Evidence), a framework for structured and signal-grounded reasoning over wearable time series. TRACE-TS uses attribution from an expert classifier to identify salient spatio-temporal sensor regions, uses them to construct DAG reasoning traces with explicit evidence provenance, and trains a compact language model to generate these traces through gated cross-attention over sensor memory tokens. At inference, the adapted model jointly outputs the activity prediction and its reasoning trace, without requiring attribution computation or teacher guidance.</p>
+    <p>We introduce Semantic Node Match (SNM), an LLM-as-judge metric that diagnoses reasoning fidelity at the observation, inference, and synthesis levels, localizing hallucinated observations and broken evidence chains missed by standard NLG metrics. Across seven wearable benchmarks, TRACE-TS achieves the best average accuracy and F1 among all evaluated methods (84.43%/81.24%), and outperforms the best LLM-based baseline by 17.96% in F1.</p>
+  </section>
+
+  <section id="method">
+    <div class="prose">
+      <h2>Method</h2>
+      <p>TRACE-TS has two stages. Attribution and the teacher are used only to build the training targets; the trained model reads the sensor window directly.</p>
+    </div>
+    <div class="figure-band">
+      <img src="static/images/method_overview.png" width="2200" height="842" alt="Overview of TRACE-TS. Left: an expert classifier, attribution and a teacher LLM produce reference reasoning graphs. Right: a frozen time-series encoder, a projector and a language model with cross-attention layers generate the reasoning and the activity.">
+    </div>
+    <div class="stages">
+      <div class="stage a">
+        <span class="tag">Building the targets</span>
+        <h3>Stage 1: reasoning distillation</h3>
+        <p>An expert classifier, Attend &amp; Discriminate <a class="cite" href="#ref-ad">[2]</a>, is trained on each dataset. Integrated Gradients <a class="cite" href="#ref-ig">[3]</a> and SHAP <a class="cite" href="#ref-shap">[4]</a> attributions are normalised and fused by their geometric mean, so a region scores highly only when both methods mark it. The top regions become evidence records: channels, time interval and attribution strength.</p>
+        <p>A teacher LLM, Qwen 3.5-122B-A10B <a class="cite" href="#ref-qwen">[5]</a>, turns these records into a trace in which every inference, the synthesis and the activity cite the nodes they rest on.</p>
+      </div>
+      <div class="stage b">
+        <span class="tag">Training the student</span>
+        <h3>Stage 2: cross-modal alignment</h3>
+        <p>A frozen MantisV2 encoder <a class="cite" href="#ref-mantis">[6]</a> embeds every channel of the window. The channel embeddings are concatenated into one vector and projected to eight sensor memory tokens.</p>
+        <p>Gated cross-attention adapters <a class="cite" href="#ref-flamingo">[8]</a> in each decoder layer of the student, Gemma 4 4B <a class="cite" href="#ref-gemma">[7]</a>, attend to this memory. Only the projector and adapters are trained, with a language-modelling loss on the teacher's trace and label.</p>
+      </div>
+      <div class="stage c">
+        <span class="tag">At inference</span>
+        <h3>Prediction with its reasoning</h3>
+        <p>The encoder, projector and adapted student read the full sensor window and generate the trace and the activity in one pass. The expert classifier, attribution and teacher are not needed.</p>
+        <p>Each observation names the channels and interval it describes, so every step of the explanation can be checked against the signal.</p>
+      </div>
+    </div>
+    <p class="eq"><i>H</i><sup>(<i>l</i>)</sup> = <i>H</i><sup>(<i>l</i>−1)</sup> + <i>α<sub>l</sub></i> · CrossAttn(<i>Q</i><sup>(<i>l</i>)</sup>, <i>K</i><sup>(<i>l</i>)</sup>, <i>V</i><sup>(<i>l</i>)</sup>)</p>
+    <p class="note" style="text-align:center">Decoder states give the queries and the sensor memory gives keys and values. Each gate <i>α<sub>l</sub></i> starts near zero, so the language model behaves as pretrained at the start of training.</p>
+  </section>
+
+  <section id="results">
+    <div class="prose">
+      <h2>Results</h2>
+      <p>Activity recognition on seven wearable benchmarks, from three to 79 sensor channels and from controlled to free-living settings. The table gives macro-F1 per dataset and the average accuracy and macro-F1 over all seven. Bold marks the best value in each column and underline the second best.</p>
+    </div>
+    <div class="table-scroll wide">
+      <table id="main-table"></table>
+    </div>
+    <p class="note">Specialist HAR models are trained per dataset; LLM-based methods include fine-tuned sensor-language models and chain-of-thought prompting. Further baselines are in the paper.</p>
+
+    <div class="two-col" style="margin-top:36px">
+      <div>
+        <h3>Agreement with the reference</h3>
+        <p style="font-size:15.5px">Semantic Node Match (SNM) matches a generated trace to the reference node by node. Observations and inferences can only match when they refer to the same sensor channel, and an LLM judge decides whether the matched descriptions agree. Traces that come with a correct prediction agree far more at the inference and synthesis levels.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>SNM level</th><th>Correct</th><th>Incorrect</th><th>Gap</th></tr></thead>
+            <tbody>
+              <tr><td>Observation F1</td><td>30.8</td><td>26.3</td><td><span class="gap">+4.6</span></td></tr>
+              <tr><td>Inference F1</td><td>64.2</td><td>41.7</td><td><span class="gap">+22.5</span></td></tr>
+              <tr><td>Synthesis agreement</td><td>88.7</td><td>14.8</td><td><span class="gap">+73.9</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Percent, averaged over the seven datasets and four LLM judges (Qwen 3.5 35B, Gemma 4 31B, GPT-OSS 120B, Llama 3.3 70B).</p>
+      </div>
+      <div>
+        <h3>Human evaluation</h3>
+        <p style="font-size:15.5px">Five experts rated one sampled trace per activity class across all seven datasets, on a 1 to 5 scale.</p>
+        <div class="ratings">
+          <div class="rating"><span>Soundness</span><div class="bar"><i style="width:87%"></i></div><b>4.35</b></div>
+          <div class="rating"><span>Grounding</span><div class="bar"><i style="width:83%"></i></div><b>4.15</b></div>
+          <div class="rating"><span>Overall</span><div class="bar"><i style="width:85.2%"></i></div><b>4.26</b></div>
+        </div>
+        <p style="font-size:15.5px">In a separate blinded comparison, annotators preferred traces built from attribution evidence over traces built without it in 82.4% of 250 judgments, and in 91.2% once ties are set aside.</p>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-top:30px">
+      <div>
+        <h3>Where the evidence comes from</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Attribution for the teacher</th><th>Accuracy</th><th>Macro-F1</th></tr></thead>
+            <tbody>
+              <tr class="ours"><td>SHAP + IG, fused</td><td><span class="best">84.43</span></td><td><span class="best">81.24</span></td></tr>
+              <tr><td>SHAP only</td><td>82.62</td><td>80.85</td></tr>
+              <tr><td>IG only</td><td>81.60</td><td>79.52</td></tr>
+              <tr><td>Random attribution</td><td>82.20</td><td>80.33</td></tr>
+              <tr><td>No attribution</td><td>80.70</td><td>78.27</td></tr>
+              <tr><td>Least salient 10%</td><td>79.91</td><td>77.97</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Averages over the seven datasets.</p>
+      </div>
+      <div>
+        <h3>The shape of the target</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Training target</th><th>Macro-F1</th></tr></thead>
+            <tbody>
+              <tr class="ours"><td>Reasoning graph with provenance</td><td><span class="best">81.24</span></td></tr>
+              <tr><td>Label only</td><td>76.20</td></tr>
+              <tr><td>Free-form explanation</td><td>61.66</td></tr>
+              <tr><td>Chain of thought, no provenance</td><td>58.86</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">All variants use the same attribution-guided teacher output; only its structure changes.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="references" class="prose">
+    <h2>References</h2>
+    <ol class="refs">
+      <li id="ref-oppp">M. Ciliberto, V. Fortes Rey, A. Calatroni, P. Lukowicz, D. Roggen. Opportunity++: A multimodal dataset for video- and wearable, object and ambient sensors-based human activity recognition. Frontiers in Computer Science, 2021.</li>
+      <li id="ref-ad">A. Abedin, M. Ehsanpour, Q. Shi, H. Rezatofighi, D. C. Ranasinghe. Attend and discriminate: Beyond the state-of-the-art for human activity recognition using wearable sensors. Proc. ACM IMWUT, 2021.</li>
+      <li id="ref-ig">M. Sundararajan, A. Taly, Q. Yan. Axiomatic attribution for deep networks. ICML, 2017.</li>
+      <li id="ref-shap">S. M. Lundberg, S.-I. Lee. A unified approach to interpreting model predictions. NeurIPS, 2017.</li>
+      <li id="ref-qwen">Qwen Team. Qwen3.5: Towards native multimodal agents, 2026.</li>
+      <li id="ref-mantis">V. Feofanov, S. Wen, J. Zhang, L. Pan, I. Redko. MantisV2: Closing the zero-shot gap in time series classification with synthetic data and test-time strategies. arXiv:2602.17868, 2026.</li>
+      <li id="ref-gemma">Gemma Team. Gemma 4 technical report. arXiv:2607.02770, 2026.</li>
+      <li id="ref-flamingo">J.-B. Alayrac et al. Flamingo: a visual language model for few-shot learning. NeurIPS, 2022.</li>
+    </ol>
+  </section>
+
+  <section id="bibtex" class="prose">
+    <h2>BibTeX</h2>
+    <div class="bib">
+      <button type="button" class="copy" id="copy">Copy</button>
+<pre id="bibtex-text">@misc{rastogi2026tracets,
+  title         = {{TRACE-TS}: Attribution-Grounded and Traceable
+                   Sensor-Language Reasoning for Human Activity Understanding},
+  author        = {Rastogi, Sparsh and Kumar, Tanmay and Chen, Baiyu and
+                   Bedi, Jatin and Li, Zechen and Salim, Flora D.},
+  year          = {2026},
+  eprint        = {2608.00200},
+  archivePrefix = {arXiv}
+}</pre>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">Project page layout follows the convention of the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> project page.</footer>
+
+<script>
+{
+  /* ---------- clip, timeline, slow replay ---------- */
+  const WIN = [1.937, 2.704], GES = [1.0, 8.533];
+  const v = document.getElementById('video'), fig = document.getElementById('clip');
+  const track = document.getElementById('track'), head = document.getElementById('head');
+  const playBtn = document.getElementById('play'), slowBtn = document.getElementById('slow');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let dur = 9.5, slow = false;
+  const pct = t => Math.max(0, Math.min(100, t / dur * 100));
+  const place = () => {
+    document.getElementById('ges').style.cssText = `left:${pct(GES[0])}%;width:${pct(GES[1]) - pct(GES[0])}%`;
+    document.getElementById('win').style.cssText = `left:${pct(WIN[0])}%;width:${pct(WIN[1]) - pct(WIN[0])}%`;
+  };
+  const tick = () => {
+    const t = v.currentTime;
+    head.style.left = pct(t) + '%';
+    track.setAttribute('aria-valuenow', Math.round(pct(t)));
+    fig.classList.toggle('inwin', t >= WIN[0] && t <= WIN[1]);
+    if (slow && t > WIN[1] + 0.5) { slow = false; v.playbackRate = 1; slowBtn.textContent = 'Replay the window at quarter speed'; }
+    requestAnimationFrame(tick);
+  };
+  v.addEventListener('loadedmetadata', () => { if (isFinite(v.duration)) dur = v.duration; place(); });
+  place();
+  requestAnimationFrame(tick);
+  const setPlayLabel = () => { playBtn.textContent = v.paused ? 'Play' : 'Pause'; };
+  v.addEventListener('play', setPlayLabel); v.addEventListener('pause', setPlayLabel);
+  if (!reduce) { v.autoplay = true; v.play().catch(() => {}); }
+  setPlayLabel();
+  playBtn.addEventListener('click', () => { if (v.paused) v.play().catch(() => {}); else v.pause(); });
+  slowBtn.addEventListener('click', () => {
+    v.currentTime = Math.max(0, WIN[0] - 0.5); v.playbackRate = 0.25; slow = true;
+    slowBtn.textContent = 'Playing the window at quarter speed';
+    v.play().catch(() => {});
+  });
+  const seek = e => { const r = track.getBoundingClientRect(); v.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dur; };
+  track.addEventListener('click', seek);
+  track.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { v.currentTime = Math.min(dur, v.currentTime + 0.5); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { v.currentTime = Math.max(0, v.currentTime - 0.5); e.preventDefault(); }
+  });
+
+  /* ---------- traces (verbatim from the evaluation set, window s9025) ---------- */
+  const TRACES = { model: "[OBSERVATION | id: O1]\nsensor: imu_rla_gyrx\ntemporal: early\npattern: sharp peak at start then drops immediately\nconfidence: high\n\n[OBSERVATION | id: O2]\nsensor: acc_lua^_accz\ntemporal: early\npattern: strong initial spike followed by rapid decline\nconfidence: high\n\n[OBSERVATION | id: O3]\nsensor: imu_back_accz\ntemporal: early\npattern: distinct rise peaking midway through this short window\nconfidence: high\n\n[OBSERVATION | id: O4]\nsensor: imu_rua_quat4\ntemporal: early\npattern: isolated single point deviation with no surrounding movement\nconfidence: moderate\n\n[OBSERVATION | id: O5]\nsensor: imu_back_magy\ntemporal: early\npattern: brief fluctuation appearing briefly before returning to baseline\nconfidence: moderate\n\n[OBSERVATION | id: O6]\nsensor: imu_back_accz\ntemporal: early\npattern: small bump occurring just after the main event ends\nconfidence: moderate\n\n[OBSERVATION | id: O7]\nsensor: imu_lla_gyrx\ntemporal: early\npattern: slight variation right at the beginning of the sequence\nconfidence: low\n\n[OBSERVATION | id: O8]\nsensor: imu_rua_quat2\ntemporal: early\npattern: minor blip in orientation data without sustained change\nconfidence: low\n\n[OBSERVATION | id: O9]\nsensor: imu_back_gyrz\ntemporal: early\npattern: tiny rotation detected only at the very start\nconfidence: low\n\n[OBSERVATION | id: O10]\nsensor: imu_back_accz\ntemporal: early\npattern: gradual return toward normal levels following the earlier peak\nconfidence: low\n\n[INFERENCE | id: I1]\nbased_on: O1, O2\ninference: the dominant arm rotates sharply while vertical acceleration spikes, indicating a lifting motion of an object from below\nconfidence: high\n\n[INFERENCE | id: I2]\nbased_on: O3, O6\ninference: the torso experiences a quick upward shift followed by stabilization, consistent with bringing a cup to the mouth\nconfidence: high\n\n[SYNTHESIS]\nbased_on: I1, I2\nThe primary signals show a coordinated lift where the right arm rotates rapidly while the trunk adjusts vertically. This specific combination of upper limb rotation and torso elevation matches the biomechanics of raising a vessel to drink. The brevity and lack of continuous rhythmic motion confirm a discrete drinking action rather than locomotion or static posture.\n\n[ACTIVITY]: Drink from Cup", teacher: "[OBSERVATION | id: O1]\nsensor: imu_back_accz\ntemporal: early\npattern: single sharp peak at the very start\nconfidence: high\n\n[OBSERVATION | id: O2]\nsensor: imu_back_accz\ntemporal: early\npattern: strong signal with highest point right at the beginning\nconfidence: high\n\n[OBSERVATION | id: O3]\nsensor: imu_rla_gyrx\ntemporal: early\npattern: long stretch of high activity peaking early\nconfidence: high\n\n[OBSERVATION | id: O4]\nsensor: imu_rla_gyrx\ntemporal: early\npattern: strongest signal on the entire record at the start\nconfidence: moderate\n\n[OBSERVATION | id: O5]\nsensor: imu_rua_quat2\ntemporal: early\npattern: noticeable rise in signal level initially\nconfidence: moderate\n\n[OBSERVATION | id: O6]\nsensor: acc_lua^_accz\ntemporal: early\npattern: distinct peak appearing shortly after the start\nconfidence: moderate\n\n[OBSERVATION | id: O7]\nsensor: acc_rua_accz\ntemporal: early\npattern: isolated small spike at the very first moment\nconfidence: low\n\n[OBSERVATION | id: O8]\nsensor: imu_rua_quat2\ntemporal: early\npattern: rising trend reaching a peak midway through the phase\nconfidence: low\n\n[OBSERVATION | id: O9]\nsensor: imu_back_gyry\ntemporal: early\npattern: single small spike with no further movement\nconfidence: low\n\n[OBSERVATION | id: O10]\nsensor: imu_back_accz\ntemporal: early\npattern: mild increase followed by stabilization later in the phase\nconfidence: low\n\n[INFERENCE | id: I1]\nbased_on: O1, O2, O3, O4\ninference: the back and right lower arm show immediate, intense rotational and vertical changes right at the start\nconfidence: high\n\n[INFERENCE | id: I2]\nbased_on: O5, O6, O7, O8\ninference: the upper arms exhibit coordinated lifting and tilting motions synchronized with the trunk movement\nconfidence: moderate\n\n[SYNTHESIS]\nbased_on: I1, I2\nThe data reveals a rapid, coordinated sequence where the torso and right arm initiate a strong upward rotation and lift simultaneously. This is immediately followed by synchronized upper arm movements suggesting a cup is raised to the mouth. The concentrated energy at the start followed by stabilization matches the biomechanics of bringing a vessel to the lips and drinking.\n\n[ACTIVITY]: Drink from Cup" };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const field = (b, k) => { const m = b.match(new RegExp('^' + k + ':\\s*(.*)$', 'm')); return m ? m[1].trim() : ''; };
+  const list = x => x.split(/\s*,\s*/).filter(Boolean);
+  const parse = text => {
+    const out = { obs: [], inf: [], syn: '', synRefs: [], act: '' };
+    for (const blk of text.trim().split(/\n\s*\n/)) {
+      const b = blk.trim(); let m;
+      if ((m = b.match(/^\[OBSERVATION \| id: (O\d+)\]/))) out.obs.push({ id: m[1], ch: field(b, 'sensor'), pat: field(b, 'pattern'), cf: field(b, 'confidence') });
+      else if ((m = b.match(/^\[INFERENCE \| id: (I\d+)\]/))) out.inf.push({ id: m[1], refs: list(field(b, 'based_on')), txt: field(b, 'inference'), cf: field(b, 'confidence') });
+      else if (b.startsWith('[SYNTHESIS]')) { out.synRefs = list(field(b, 'based_on')); out.syn = b.replace(/^\[SYNTHESIS\]\s*/, '').replace(/^based_on:.*\n?/, '').trim(); }
+      else if ((m = b.match(/\[ACTIVITY\]:\s*(.*)/))) out.act = m[1].trim();
+    }
+    return out;
+  };
+  const graph = (el, text) => {
+    const t = parse(text), byId = Object.fromEntries(t.obs.map(o => [o.id, o]));
+    const placed = new Set(), n = t.inf.length, mk = el.id + '-arr';
+    const obsNode = o => `<div class="node ob" data-id="${esc(o.id)}"><div class="hd"><b>${esc(o.id)}</b><span class="ch">${esc(o.ch)}</span><span class="cf">${esc(o.cf)}</span></div>${esc(o.pat)}</div>`;
+    let h = `<svg class="edges" aria-hidden="true"><defs><marker id="${mk}" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z"/></marker><marker id="${mk}-lit" class="lit" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z"/></marker></defs><g></g></svg>`;
+    t.inf.forEach((inf, k) => {
+      const mine = inf.refs.filter(r => byId[r] && !placed.has(r)); mine.forEach(r => placed.add(r));
+      h += `<div class="og" style="grid-row:${k + 1}">${mine.map(r => obsNode(byId[r])).join('')}</div>`;
+      h += `<div class="node inf" tabindex="0" data-id="${esc(inf.id)}" data-refs="${esc(inf.refs.join(','))}" style="grid-row:${k + 1}"><div class="hd"><b>${esc(inf.id)}</b><span class="on">based on ${esc(inf.refs.join(', '))}</span><span class="cf">${esc(inf.cf)}</span></div>${esc(inf.txt)}</div>`;
+    });
+    const unc = t.obs.filter(o => !placed.has(o.id));
+    if (unc.length) h += `<div class="unc" style="grid-row:${n + 1}">${unc.map(o => `<div class="pill" title="${esc(o.pat)}"><b>${esc(o.id)}</b><span>${esc(o.ch)}</span></div>`).join('')}<p>not cited by any inference</p></div>`;
+    h += `<div class="node syn" style="grid-row:1 / span ${Math.max(1, n)}"><div class="hd"><b>Synthesis</b><span class="on">based on ${esc(t.synRefs.join(', '))}</span></div>${esc(t.syn)}</div>`;
+    h += `<div class="actn" style="grid-row:1 / span ${Math.max(1, n)}">Activity: ${esc(t.act)}</div>`;
+    el.innerHTML = h;
+    const svg = el.querySelector('svg'), layer = svg.querySelector('g');
+    const draw = () => {
+      if (getComputedStyle(svg).display === 'none') return;
+      const B = el.getBoundingClientRect();
+      const R = node => { const r = node.getBoundingClientRect(); return { l: r.left - B.left, r: r.right - B.left, t: r.top - B.top, b: r.bottom - B.top, m: (r.top + r.bottom) / 2 - B.top }; };
+      const curve = (x1, y1, x2, y2, cls, inf) => { const d = Math.max(18, (x2 - x1) / 2); return `<path class="e ${cls}" data-inf="${inf}" d="M${x1.toFixed(1)} ${y1.toFixed(1)}C${(x1 + d).toFixed(1)} ${y1.toFixed(1)} ${(x2 - d).toFixed(1)} ${y2.toFixed(1)} ${(x2 - 2).toFixed(1)} ${y2.toFixed(1)}" marker-end="url(#${mk})"/>`; };
+      let p = '';
+      const syn = R(el.querySelector('.node.syn')), act = R(el.querySelector('.actn'));
+      const infs = [...el.querySelectorAll('.node.inf')];
+      infs.forEach((node, k) => {
+        const I = R(node), refs = node.dataset.refs.split(',').filter(r => el.querySelector(`.ob[data-id="${r}"]`));
+        refs.forEach((r, j) => { const O = R(el.querySelector(`.ob[data-id="${r}"]`)); p += curve(O.r, O.m, I.l, I.t + (j + 1) / (refs.length + 1) * (I.b - I.t), '', node.dataset.id); });
+        p += curve(I.r, I.m, syn.l, syn.t + (k + 1) / (infs.length + 1) * (syn.b - syn.t), 'is', node.dataset.id);
+      });
+      p += curve(syn.r, syn.m, act.l, act.m, 'sa', '');
+      layer.innerHTML = p;
+    };
+    const ro = new ResizeObserver(draw); ro.observe(el);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+    el.querySelectorAll('.node.inf').forEach(node => {
+      const on = () => {
+        const refs = node.dataset.refs.split(',');
+        el.querySelectorAll('.ob').forEach(o => o.classList.toggle('lit', refs.includes(o.dataset.id)));
+        el.querySelectorAll('path.e').forEach(e => { const lit = e.dataset.inf === node.dataset.id && !e.classList.contains('is'); e.classList.toggle('lit', lit); e.setAttribute('marker-end', `url(#${mk}${lit ? '-lit' : ''})`); });
+      };
+      const off = () => { el.querySelectorAll('.ob.lit').forEach(o => o.classList.remove('lit')); el.querySelectorAll('path.e.lit').forEach(e => { e.classList.remove('lit'); e.setAttribute('marker-end', `url(#${mk})`); }); };
+      node.addEventListener('mouseenter', on); node.addEventListener('focus', on);
+      node.addEventListener('mouseleave', off); node.addEventListener('blur', off);
+    });
+  };
+  graph(document.getElementById('g-model'), TRACES.model);
+  { const m = parse(TRACES.model); document.getElementById('said-syn').textContent = m.syn; document.getElementById('said-act').textContent = m.act; }
+  graph(document.getElementById('g-teacher'), TRACES.teacher);
+
+  /* ---------- main results table (paper Table 1, macro-F1 per dataset) ---------- */
+  const COLS = ['UCI-HAR', 'USC-HAD', 'PAMAP2', 'CAPTURE-24', 'MHEALTH', 'SHOAIB', 'OPPORTUNITY', 'Avg acc.', 'Avg F1'];
+  const ROWS = [
+    ['Specialist HAR models'],
+    ['Attend &amp; Discriminate', 97.55, 73.24, 84.23, 57.77, 70.57, 92.64, 69.76, 80.10, 77.97],
+    ['MantisV2', 96.97, 77.22, 63.98, 58.97, 67.29, 99.14, 77.77, 81.14, 77.33],
+    ['PatchTST', 78.20, 53.73, 53.33, 53.10, 61.14, 91.92, 34.20, 64.67, 60.80],
+    ['LLM-based methods'],
+    ['SensorLLM', 94.66, 25.90, 61.25, 61.09, 98.22, 97.37, 4.49, 66.73, 63.28],
+    ['OpenTSLM (fine-tuned)', 87.31, 26.02, 55.84, 17.09, 76.02, 89.01, 10.30, 54.73, 51.66],
+    ['TimeMQA (Qwen 2.5)', 10.53, 3.13, 4.31, 4.87, 3.56, 4.66, 1.64, 13.30, 4.67],
+    ['LLaSA-7B', 14.50, 2.36, 5.84, 0.46, 1.63, 17.75, 0.48, 9.35, 6.15],
+    ['GPT-OSS 120B (CoT)', 27.91, 9.82, 13.03, 31.34, 23.06, 23.55, 3.80, 26.98, 18.93],
+    ['Llama 3.3 70B (CoT)', 13.82, 4.81, 5.26, 19.51, 3.27, 15.23, 2.44, 19.24, 9.19],
+    ['TRACE-TS, by student model'],
+    ['Gemma 4 4B', 96.73, 64.36, 83.08, 60.20, 98.27, 99.40, 66.63, 84.43, 81.24, 'ours'],
+    ['Llama 3.2 3B', 96.25, 65.43, 79.10, 58.81, 99.23, 99.24, 62.23, 83.83, 80.04, 'ours'],
+    ['Qwen 3.5 4B', 96.71, 67.88, 78.64, 59.92, 98.38, 99.36, 61.08, 83.78, 80.28, 'ours']
+  ];
+  const data = ROWS.filter(r => r.length > 1);
+  const rank = COLS.map((_, c) => [...new Set(data.map(r => r[c + 1]))].sort((a, b) => b - a));
+  const cell = (val, c) => { const k = val === rank[c][0] ? 'best' : val === rank[c][1] ? 'second' : ''; const s = val.toFixed(2); return `<td>${k ? `<span class="${k}">${s}</span>` : s}</td>`; };
+  document.getElementById('main-table').innerHTML =
+    '<thead><tr><th>Method</th>' + COLS.map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>' +
+    ROWS.map(r => r.length === 1
+      ? `<tr class="grp"><td colspan="${COLS.length + 1}">${r[0]}</td></tr>`
+      : `<tr${r[10] === 'ours' ? ' class="ours"' : ''}><td>${r[0]}</td>${r.slice(1, 10).map(cell).join('')}</tr>`).join('') + '</tbody>';
+
+  /* ---------- BibTeX copy ---------- */
+  const copyBtn = document.getElementById('copy');
+  copyBtn.addEventListener('click', async () => {
+    const text = document.getElementById('bibtex-text').textContent;
+    try { await navigator.clipboard.writeText(text); copyBtn.textContent = 'Copied'; }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(document.getElementById('bibtex-text')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); copyBtn.textContent = 'Selected'; }
+    setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1600);
+  });
+}
+</script>
+</body>
+</html>
