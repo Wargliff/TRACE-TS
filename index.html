@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TRACE-TS</title>
 <meta name="description" content="TRACE-TS: attribution-grounded, traceable sensor-language reasoning for human activity understanding.">
@@ -13,11 +14,11 @@
 /* VOICE  academic project page, same family as the RETAIN page: calm, exact, no pitch
    IDEA   a paper's companion: one recorded moment, the traces written about it, then the evidence
    PICTURE the drinking clip with a live timeline of the 0.8 s sensor window, beside the headline numbers
-   COLOUR warm paper ground, near-black ink, one crimson for the sensor window and our rows
+   COLOUR warm paper ground, near-black ink, one crimson for the sensor window and our rows; light mode only
    TYPE   Spectral for display, IBM Plex Sans for text, IBM Plex Mono for channel names
    LAYOUT centred title block; clip + facts on one row (stacked under 820px); prose at 68ch, figures and tables full width */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;   /* light only, whatever the system setting */
   --bg: light-dark(#fbfaf7, #15181c);
   --surface: light-dark(#ffffff, #1c2025);
   --fg: light-dark(#1d2126, #e8e6e1);
@@ -34,8 +35,6 @@
   --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
 }
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 400 17px/1.65 var(--body); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 .wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
