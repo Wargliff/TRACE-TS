@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="static/explainer/explainer.css">
 <style>
 /* VOICE  academic project page, same family as the RETAIN page: calm, exact, no pitch
    IDEA   a paper's companion: one recorded moment, the traces written about it, then the evidence
@@ -76,11 +77,43 @@ h1 .mark { color: var(--accent); }
 .ctrl button:hover { border-color: var(--fg); }
 figcaption { color: var(--muted); font-size: 14px; line-height: 1.5; margin-top: 12px; }
 .side { display: grid; gap: 26px; }
-.said { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; }
-.said a { font-size: 14.5px; }
-.said .act { margin: 10px 0 8px; }
-.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 20px 16px; align-items: center; }
-.fact { display: contents; }
+/* headline numbers, one row under the title */
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 32px; padding-block: 10px 0; }
+.fact { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px; align-items: center; }
+
+/* pinned clip + traces: the teacher's trace is shown first and slides up for TRACE-TS's as the page scrolls */
+.sc-track { position: relative; }
+.sc-stage { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 28px; align-items: start; }
+.sc-right { display: grid; gap: 10px; min-width: 0; }
+.sc-tabs { display: none; gap: 8px; }
+.sc-tabs button { font: 500 14px/1 var(--body); min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule); background: var(--bg); color: var(--muted); cursor: pointer; }
+.sc-tabs button[aria-selected="true"] { color: var(--fg); border-color: var(--fg); }
+.sc-slot { display: grid; gap: 18px; }
+.sc-card { margin: 0; }
+.sc.pinned .sc-track { height: 250vh; }
+.sc.pinned .sc-stage { position: sticky; top: 0; min-height: 100vh; align-content: center; align-items: center; padding-block: 12px; }
+.sc.pinned .sc-tabs { display: flex; }
+.sc.pinned .sc-slot { position: relative; overflow: hidden; display: block; border-radius: 10px; }
+.sc.pinned .sc-card { position: absolute; left: 0; right: 0; top: 0; will-change: transform, opacity; }
+/* traces in the narrow column: stacked graph, tighter type */
+.sc-card { padding: 14px 16px 16px; }
+.sc-card .gtitle { margin-bottom: 10px; }
+.sc-card .graph { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+.sc-card .graph > * { grid-column: 1 !important; grid-row: auto !important; }
+.sc-card .graph > svg { display: none; }
+.sc-card .og { gap: 4px; }
+.sc-card .node { font-size: 13.5px; line-height: 1.36; padding: 4px 9px 5px; }
+.sc-card .node .hd { font-size: 12.5px; margin-bottom: 1px; }
+/* one observation per line: id, channel, pattern, confidence */
+.sc-card .node.ob { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; padding: 3px 9px; font-size: 13px; }
+.sc-card .node.ob .hd { display: contents; }
+.sc-card .node.ob .pt { flex: 1 1 14em; min-width: 0; }
+.sc-card .node.ob .cf { order: 4; margin-left: auto; font-size: 12px; }
+.sc-card .node.inf { margin: 0 0 6px 22px; font-size: 13.5px; }
+.sc-card .node.syn { margin-left: 44px; font-size: 13px; line-height: 1.38; }
+.sc-card .actn { margin-left: 44px; justify-self: start; white-space: normal; font-size: 14px; padding: 7px 11px; }
+.sc-card .unc { margin-bottom: 8px; }
+.sc-card .unc .pill { font-size: 12px; padding: 3px 7px; }
 .fact b { font: 600 30px/1.1 var(--display); color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .fact span { color: var(--muted); font-size: 15px; line-height: 1.45; }
 
@@ -118,7 +151,7 @@ p { margin: 0 0 14px; }
 .node.inf:hover, .node.inf:focus-visible { background: var(--accent-soft); }
 .node.syn { grid-column: 3; }
 .node.lit { border-color: var(--accent); background: var(--accent-soft); }
-.actn { grid-column: 4; position: relative; z-index: 1; background: var(--accent); color: #fff; font: 600 14.5px/1.25 var(--body); padding: 9px 12px; border-radius: 6px; white-space: nowrap; }
+.actn { grid-column: 4; position: relative; z-index: 1; background: var(--accent); color: var(--bg); font: 600 14.5px/1.25 var(--body); padding: 9px 12px; border-radius: 6px; white-space: nowrap; }
 .unc { grid-column: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(12em, 1fr)); gap: 6px; }
 .unc .pill { background: var(--pill); border-radius: 5px; padding: 4px 8px; font-size: 12.5px; color: var(--muted); }
 .unc .pill b { font-weight: 600; margin-right: 6px; }
@@ -166,6 +199,10 @@ pre { background: var(--code-bg); border-radius: 10px; padding: 18px 20px; overf
 .copy { position: absolute; top: 10px; right: 10px; font: 500 13px/1 var(--body); padding: 8px 12px; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--fg); cursor: pointer; }
 footer { padding-block: 48px 40px; color: var(--muted); font-size: 14px; text-align: center; }
 
+@media (max-width: 900px) {
+  .facts { grid-template-columns: minmax(0, 1fr); }
+  .sc-stage { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 820px) {
   .teaser, .two-col { grid-template-columns: minmax(0, 1fr); }
   .stages { grid-template-columns: minmax(0, 1fr); }
@@ -217,54 +254,65 @@ footer { padding-block: 48px 40px; color: var(--muted); font-size: 14px; text-al
 
 <main class="wrap">
 
-  <div class="teaser">
-    <figure class="clip" id="clip">
-      <div class="screen">
-        <video id="video" src="static/videos/drink_s9025.mp4" poster="static/videos/drink_s9025.jpg" muted loop playsinline preload="auto"
-               aria-label="Side-view video of a seated person who picks up a cup from the table and drinks from it."></video>
-        <span class="wintag">Sensor window</span>
-      </div>
-      <div class="track" id="track" role="slider" tabindex="0" aria-label="Video position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <span class="ges" id="ges"></span><span class="win" id="win"></span><span class="head" id="head"></span>
-      </div>
-      <div class="legend">
-        <span><i style="background:var(--accent)"></i>0.8 s window the model receives</span>
-        <span><i style="background:var(--gesture)"></i>Annotated drinking gesture</span>
-      </div>
-      <div class="ctrl">
-        <button type="button" id="play">Pause</button>
-        <button type="button" id="slow">Replay the window at quarter speed</button>
-      </div>
-      <figcaption>Drinking from a cup, from an Opportunity++ <a class="cite" href="#ref-oppp">[1]</a> test recording. TRACE-TS receives all 79 wearable sensor channels over the red span (24 steps, 0.8 s). The video is shown for reference and is not an input.</figcaption>
-    </figure>
-    <div class="side">
-      <div class="facts">
-        <div class="fact"><b>84.43%</b><span>average accuracy across seven wearable activity benchmarks, with 81.24% macro-F1</span></div>
-        <div class="fact"><b>+17.96</b><span>macro-F1 points over the strongest LLM-based method, SensorLLM</span></div>
-        <div class="fact"><b>4.26&nbsp;/&nbsp;5</b><span>overall rating of the generated reasoning by five human experts</span></div>
-      </div>
-      <div class="said" id="said">
-        <h3>TRACE-TS on this clip</h3>
-        <p class="syn" id="said-syn"></p>
-        <p class="act">Activity: <span id="said-act"></span></p>
-        <a href="#window">Full trace and the teacher's reference</a>
-      </div>
-    </div>
+  <div class="facts">
+      <div class="fact"><b>84.43%</b><span>average accuracy across seven wearable activity benchmarks, with 81.24% macro-F1</span></div>
+      <div class="fact"><b>+17.96</b><span>macro-F1 points over the strongest LLM-based method, SensorLLM</span></div>
+      <div class="fact"><b>4.26&nbsp;/&nbsp;5</b><span>overall rating of the generated reasoning by five human experts</span></div>
   </div>
 
-  <section id="window">
+  <section id="window" class="sc">
     <div class="prose">
       <h2>Reasoning for this window</h2>
-      <p>Each trace is a graph: observations about the sensor signal, inferences that cite them, a synthesis built on the inferences, and the activity. The teacher's reference was written from attribution evidence for this window. TRACE-TS wrote its own from the full sensor window, without attribution or the teacher.</p>
-      <p>Both describe a quick lift of the arm followed by the cup being brought to the mouth, which is what happens inside the red span of the video. Point at an inference to highlight the observations it rests on.</p>
+      <p>The teacher wrote its reference from attribution evidence. TRACE-TS wrote its own trace from the sensor window, with no attribution or teacher. Point at an inference to light up the observations it rests on.</p>
     </div>
-    <figure class="gfig ours">
-      <figcaption class="gtitle"><h3>TRACE-TS output</h3><span>Gemma 4 4B student, generated from the full sensor window</span></figcaption>
-      <div class="graph" id="g-model"></div>
-    </figure>
-    <figure class="gfig">
-      <figcaption class="gtitle"><h3>Teacher reference</h3><span>Qwen 3.5-122B-A10B, written from attribution evidence</span></figcaption>
-      <div class="graph" id="g-teacher"></div>
+    <div class="sc-track" id="sc">
+      <div class="sc-stage">
+        <figure class="clip" id="clip">
+          <div class="screen">
+            <video id="video" src="static/videos/drink_s9025.mp4" poster="static/videos/drink_s9025.jpg" muted loop playsinline preload="auto"
+                   aria-label="Side-view video of a seated person who picks up a cup from the table and drinks from it."></video>
+            <span class="wintag">Sensor window</span>
+          </div>
+          <div class="track" id="track" role="slider" tabindex="0" aria-label="Video position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span class="ges" id="ges"></span><span class="win" id="win"></span><span class="head" id="head"></span>
+          </div>
+          <div class="legend">
+            <span><i style="background:var(--accent)"></i>0.8 s window the model receives</span>
+            <span><i style="background:var(--gesture)"></i>Annotated drinking gesture</span>
+          </div>
+          <div class="ctrl">
+            <button type="button" id="play">Pause</button>
+            <button type="button" id="slow">Replay the window at quarter speed</button>
+          </div>
+          <figcaption>Drinking from a cup, from an Opportunity++ <a class="cite" href="#ref-oppp">[1]</a> test recording. TRACE-TS reads all 79 wearable sensor channels over the red span (0.8 s). The video is not an input.</figcaption>
+        </figure>
+        <div class="sc-right">
+          <div class="sc-tabs" role="tablist" aria-label="Trace shown">
+            <button type="button" role="tab" id="sc-tab-0" aria-selected="true">Teacher reference</button>
+            <button type="button" role="tab" id="sc-tab-1" aria-selected="false">TRACE-TS output</button>
+          </div>
+          <div class="sc-slot">
+            <figure class="gfig sc-card" id="sc-card-0" role="tabpanel" aria-labelledby="sc-tab-0">
+              <figcaption class="gtitle"><h3>Teacher reference</h3><span>Qwen 3.5-122B-A10B, written from attribution evidence</span></figcaption>
+              <div class="graph" id="g-teacher"></div>
+            </figure>
+            <figure class="gfig ours sc-card" id="sc-card-1" role="tabpanel" aria-labelledby="sc-tab-1">
+              <figcaption class="gtitle"><h3>TRACE-TS output</h3><span>Gemma 4 4B student, from the full sensor window</span></figcaption>
+              <div class="graph" id="g-model"></div>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="prose">
+      <h2>How it works</h2>
+      <p>One UCI-HAR <a class="cite" href="#ref-ucihar">[9]</a> window, from the raw signal to the trace TRACE-TS writes for it. The chapters jump between steps.</p>
+    </div>
+    <figure class="xp" id="explainer">
+      <noscript><p class="note">This walkthrough needs JavaScript. The method figure below covers the same steps.</p></noscript>
     </figure>
   </section>
 
@@ -392,6 +440,7 @@ footer { padding-block: 48px 40px; color: var(--muted); font-size: 14px; text-al
       <li id="ref-mantis">V. Feofanov, S. Wen, J. Zhang, L. Pan, I. Redko. MantisV2: Closing the zero-shot gap in time series classification with synthetic data and test-time strategies. arXiv:2602.17868, 2026.</li>
       <li id="ref-gemma">Gemma Team. Gemma 4 technical report. arXiv:2607.02770, 2026.</li>
       <li id="ref-flamingo">J.-B. Alayrac et al. Flamingo: a visual language model for few-shot learning. NeurIPS, 2022.</li>
+      <li id="ref-ucihar">D. Anguita, A. Ghio, L. Oneto, X. Parra, J. L. Reyes-Ortiz. A public domain dataset for human activity recognition using smartphones. ESANN, 2013.</li>
     </ol>
   </section>
 
@@ -475,7 +524,7 @@ footer { padding-block: 48px 40px; color: var(--muted); font-size: 14px; text-al
   const graph = (el, text) => {
     const t = parse(text), byId = Object.fromEntries(t.obs.map(o => [o.id, o]));
     const placed = new Set(), n = t.inf.length, mk = el.id + '-arr';
-    const obsNode = o => `<div class="node ob" data-id="${esc(o.id)}"><div class="hd"><b>${esc(o.id)}</b><span class="ch">${esc(o.ch)}</span><span class="cf">${esc(o.cf)}</span></div>${esc(o.pat)}</div>`;
+    const obsNode = o => `<div class="node ob" data-id="${esc(o.id)}"><div class="hd"><b>${esc(o.id)}</b><span class="ch">${esc(o.ch)}</span><span class="cf">${esc(o.cf)}</span></div><span class="pt">${esc(o.pat)}</span></div>`;
     let h = `<svg class="edges" aria-hidden="true"><defs><marker id="${mk}" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z"/></marker><marker id="${mk}-lit" class="lit" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z"/></marker></defs><g></g></svg>`;
     t.inf.forEach((inf, k) => {
       const mine = inf.refs.filter(r => byId[r] && !placed.has(r)); mine.forEach(r => placed.add(r));
@@ -518,8 +567,45 @@ footer { padding-block: 48px 40px; color: var(--muted); font-size: 14px; text-al
     });
   };
   graph(document.getElementById('g-model'), TRACES.model);
-  { const m = parse(TRACES.model); document.getElementById('said-syn').textContent = m.syn; document.getElementById('said-act').textContent = m.act; }
   graph(document.getElementById('g-teacher'), TRACES.teacher);
+
+  /* ---------- pinned clip + traces: teacher first, then TRACE-TS ---------- */
+  {
+    const sec = document.getElementById('window'), sc = document.getElementById('sc'), slot = sc.querySelector('.sc-slot');
+    const cards = [document.getElementById('sc-card-0'), document.getElementById('sc-card-1')];
+    const tabs = [document.getElementById('sc-tab-0'), document.getElementById('sc-tab-1')];
+    const wideMq = window.matchMedia('(min-width: 901px)');
+    let pinned = false, raf = 0;
+    const smooth = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+    const progress = () => { const r = sc.getBoundingClientRect(), span = r.height - innerHeight; return span > 0 ? Math.max(0, Math.min(1, -r.top / span)) : 0; };
+    function paint() {
+      raf = 0;
+      if (!pinned) return;
+      const k = reduce ? (progress() > 0.5 ? 1 : 0) : smooth((progress() - 0.36) / 0.28);
+      cards[0].style.transform = `translateY(${(-k * 104).toFixed(2)}%)`; cards[0].style.opacity = (1 - k).toFixed(3);
+      cards[1].style.transform = `translateY(${((1 - k) * 104).toFixed(2)}%)`; cards[1].style.opacity = k.toFixed(3);
+      cards.forEach((c, i) => { const shown = i ? k > 0.5 : k <= 0.5; c.style.visibility = (i ? k : 1 - k) < 0.01 ? 'hidden' : ''; c.setAttribute('aria-hidden', String(!shown)); tabs[i].setAttribute('aria-selected', String(shown)); });
+    }
+    function layout() {
+      sec.classList.remove('pinned');
+      cards.forEach(c => { c.style.transform = ''; c.style.opacity = ''; c.style.visibility = ''; c.removeAttribute('aria-hidden'); });
+      slot.style.height = '';
+      const h = Math.max(cards[0].offsetHeight, cards[1].offsetHeight);
+      const stageH = Math.max(document.getElementById('clip').offsetHeight, h + 46) + 24;
+      pinned = wideMq.matches && stageH <= innerHeight;   // otherwise the two traces simply stack
+      sec.classList.toggle('pinned', pinned);
+      if (pinned) slot.style.height = h + 'px';
+      paint();
+    }
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
+    let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 120); });
+    tabs.forEach((t, i) => t.addEventListener('click', () => {
+      const r = sc.getBoundingClientRect(), span = r.height - innerHeight;
+      scrollTo({ top: scrollY + r.top + span * (i ? 0.85 : 0.12), behavior: reduce ? 'auto' : 'smooth' });
+    }));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+    layout();
+  }
 
   /* ---------- main results table (paper Table 1, macro-F1 per dataset) ---------- */
   const COLS = ['UCI-HAR', 'USC-HAD', 'PAMAP2', 'CAPTURE-24', 'MHEALTH', 'SHOAIB', 'OPPORTUNITY', 'Avg acc.', 'Avg F1'];
@@ -559,5 +645,8 @@ footer { padding-block: 48px 40px; color: var(--muted); font-size: 14px; text-al
   });
 }
 </script>
+<script src="static/explainer/data-s1974.js" defer></script>
+<script src="static/explainer/engine.js" defer></script>
+<script src="static/explainer/explainer.js" defer></script>
 </body>
 </html>
