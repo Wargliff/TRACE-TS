@@ -19,17 +19,24 @@
   const STEPS = D.steps;
   const R2 = D.records[1];
   const NOEV = parseTrace(D.noevidence);
+  /* the paper's own marks: Figure 1's snowflake (frozen) and flame (trained); Figure 2's green (right) and red (wrong) */
+  const ICON = {
+    frozen: '<svg class="xp-ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#3b8fd9" stroke-width="2.1" stroke-linecap="round"><path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5"/><path d="M9.6 4.3 12 6.4l2.4-2.1M9.6 19.7 12 17.6l2.4 2.1M4.3 10.4l3-.9-.7-3M19.7 13.6l-3 .9.7 3M4.3 13.6l3 .9-.7 3M19.7 10.4l-3-.9.7-3"/></g></svg>',
+    trained: '<svg class="xp-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ee6a24" d="M12 1.6c1.3 3.6 5.7 5.7 5.7 11.2 0 4.6-2.7 8.1-5.7 8.1s-5.7-3.5-5.7-8.1c0-2.6 1.1-4.3 2.4-5.5.2 1.9 1.1 3.2 2.3 3.7-.3-3.4.1-6.5 1-9.4z"/><path fill="#ffc43a" d="M12 11.3c1.1 1.7 2.7 2.8 2.7 5.2a2.7 2.7 0 0 1-5.4 0c0-1.7 1.2-2.6 2-3.6.1.9.4 1.5 1 1.8-.3-1.2 0-2.3-.3-3.4z"/></svg>',
+    right: '<svg class="xp-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#00890D"/><path d="m7 12.4 3.2 3.2L17 8.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    wrong: '<svg class="xp-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E71212"/><path d="m8.2 8.2 7.6 7.6m0-7.6-7.6 7.6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>'
+  };
 
   const SCENES = [
-    { key: 'window', name: 'Window', dur: 4, headline: 'We follow one 2.56-second window from a wearable sensor.' },
-    { key: 'problem', name: 'Problem', dur: 6, headline: 'Without evidence, the reasoning names no channel and no time span.' },
-    { key: 'evidence', name: 'Evidence', dur: 6.5, headline: 'For training, a region counts as evidence only where two attribution methods agree.' },
-    { key: 'records', name: 'Records', dur: 6.5, headline: 'The top ten regions become records: channel, steps, strength and values.' },
-    { key: 'teacher', name: 'Teacher', dur: 8, headline: 'A teacher model turns the records into a trace that cites them.' },
-    { key: 'student', name: 'Student', dur: 8, headline: 'A 4B-parameter student learns to write that trace from the full window.' },
-    { key: 'inference', name: 'Inference', dur: 7, headline: 'At inference the student reads all nine channels and writes the trace.' },
-    { key: 'check', name: 'Check', dur: 7.5, headline: 'Each observation names a channel and a time span you can check.' },
-    { key: 'results', name: 'Results', dur: 5.5, headline: 'TRACE-TS has the best average accuracy on seven benchmarks among the methods tested.' }
+    { key: 'window', name: 'Window', dur: 4.8, headline: 'We follow one 2.56-second window from a wearable sensor.' },
+    { key: 'problem', name: 'Problem', dur: 7.2, headline: 'Without evidence, the answer can be right while the reasoning points at nothing.' },
+    { key: 'evidence', name: 'Evidence', dur: 7.8, headline: 'For training, a region counts as evidence only where two attribution methods agree.' },
+    { key: 'records', name: 'Records', dur: 7.8, headline: 'The top ten regions become records: channel, steps, strength and values.' },
+    { key: 'teacher', name: 'Teacher', dur: 9.6, headline: 'A teacher model turns the records into a trace that cites them.' },
+    { key: 'student', name: 'Student', dur: 9.6, headline: 'A 4B-parameter student learns to write that trace from the full window.' },
+    { key: 'inference', name: 'Inference', dur: 8.4, headline: 'At inference the student reads all nine channels and writes the trace.' },
+    { key: 'check', name: 'Check', dur: 9, headline: 'Each observation names a channel and a time span you can check.' },
+    { key: 'results', name: 'Results', dur: 6.6, headline: 'Averaged over seven benchmarks, TRACE-TS has the best accuracy of the methods tested.' }
   ];
 
   /* Paper Table 1: average accuracy over the seven benchmarks. */
@@ -38,7 +45,7 @@
   const LAYOUTS = {
     wide: { VW: 1200, VH: 675, head: [44, 28, 1112], cap: [44, 92], labX: 44, x0: 168, x1: 600, rowY: [204, 304, 404, 504], amp: 74, axisY: 566,
       panel: [684, 100, 472], lane: 118 },
-    tall: { VW: 480, VH: 900, head: [22, 18, 436], cap: [22, 120], labX: 22, x0: 128, x1: 458, rowY: [206, 264, 322, 380], amp: 40, axisY: 416,
+    tall: { VW: 480, VH: 900, head: [22, 18, 436], cap: [22, 120], labX: 22, x0: 146, x1: 458, rowY: [206, 264, 322, 380], amp: 40, axisY: 416,
       panel: [22, 456, 436], lane: 0 }
   };
 
@@ -148,12 +155,12 @@
 
     /* ---- 2 problem: the same student trained without attribution evidence (paper ablation), real output ---- */
     E.pr = {};
-    E.pr.blk = H('div', 'xp-blk', { html: 'Student trained without attribution evidence<small>the paper’s ablation</small>' });
+    E.pr.blk = H('div', 'xp-blk', { html: 'The same student, trained on traces written without evidence<small>an ablation in the paper</small>' });
     E.pr.lab = H('div', 'xp-tag', { text: 'Its output for this window, verbatim excerpt' });
-    E.pr.o0 = obsBox(NOEV.obs[0]);
+    E.pr.o0 = obsBox(NOEV.obs[0], 'xp-bad');
     E.pr.inf = infBox(NOEV.inf[0]);
-    E.pr.act = H('div', 'xp-act', { text: 'Activity: ' + NOEV.act });
-    E.pr.note = H('div', 'xp-numlab', { text: 'The answer is right; no step points to the signal.' });
+    E.pr.act = H('div', 'xp-act xp-good', { text: 'Activity: ' + NOEV.act });
+    E.pr.note = H('div', 'xp-numlab xp-marks', { html: '<span>' + ICON.wrong + 'No channel, no time span</span><span>' + ICON.right + 'Right activity</span>' });
     E.pr.feed = link('grey'); E.pr.toI = link('grey');
     E.pr.dash = sv('path', { class: 'dash' }); E.gOver.append(E.pr.dash);
 
@@ -201,21 +208,21 @@
     /* ---- 6 student training ---- */
     E.st = {};
     E.st.chips = H('div', 'xp-lab', { text: 'All 9 channels of the window' });
-    E.st.enc = H('div', 'xp-blk frozen', { html: 'MantisV2 encoder<small>one embedding per channel, frozen</small>' });
-    E.st.proj = H('div', 'xp-blk trained', { html: 'Projector<small>concatenated embeddings in, memory out</small>' });
+    E.st.enc = H('div', 'xp-blk frozen', { html: 'MantisV2 encoder ' + ICON.frozen + '<small>one embedding per channel</small>' });
+    E.st.proj = H('div', 'xp-blk trained', { html: 'Projector ' + ICON.trained + '<small>concatenated embeddings in, memory out</small>' });
     E.st.toks = H('div', '', { style: 'display:flex;gap:calc(var(--u)*7);align-items:center' }, Array.from({ length: 8 }, () => el('i', { class: 'xp-tok' })));
     E.st.toklab = H('div', 'xp-lab', { text: 'Sensor memory: 8 tokens' });
     E.st.lm = H('div', 'xp-blk frozen xp-lm');
-    E.st.lm.append(el('div', { class: 'xp-lmh', text: 'Gemma 4 4B decoder, frozen' }));
+    E.st.lm.append(el('div', { class: 'xp-lmh', html: 'Gemma 4 4B decoder ' + ICON.frozen }));
     E.st.adapters = [];
     for (let i = 0; i < (wide ? 3 : 2); i++) {
-      const ad = el('i', { class: 'xp-cell trained', text: 'gated cross-attention' });
+      const ad = el('i', { class: 'xp-cell trained', html: ICON.trained + ' gated cross-attention' });
       E.st.adapters.push(ad);
       E.st.lm.append(el('div', { class: 'xp-layer-row' }, [ad, el('i', { class: 'xp-cell', text: 'self-attention' }), el('i', { class: 'xp-cell', text: 'feed-forward' })]));
     }
     E.st.lm.append(el('div', { class: 'xp-lmf', text: 'the same in every decoder layer' }));
     E.st.tgt = H('div', 'xp-lab xp-ww', { text: 'Target: the teacher’s trace and label, language-modelling loss' });
-    E.st.leg = H('div', 'xp-numlab', { html: '<span style="color:var(--accent)">Crimson</span>: trained. Dashed: frozen.' });
+    E.st.leg = H('div', 'xp-numlab xp-marks', { html: '<span>' + ICON.trained + 'trained</span><span>' + ICON.frozen + 'frozen, as in the paper\u2019s Figure 1</span>' });
     E.st.links = [link('grey'), link('grey'), link('grey'), link('grey')];
     E.st.bus = E.st.adapters.map(() => link());
     E.st.feed = link('grey');
@@ -247,7 +254,7 @@
       const [s, e] = band(o), R = regRect(o.ch, s, e);
       const rect = sv('rect', { class: 'band', x: R.x, y: R.y, width: R.w, height: R.h, rx: 2 });
       gTop.append(rect);
-      const lab = H('div', 'xp-tag xp-rl', { text: o.id + ', ' + tWords(o.t) + ': steps ' + s + '–' + e });
+      const lab = H('div', 'xp-tag xp-rl', { text: o.id + (wide ? ', ' + tWords(o.t) : '') + ': steps ' + s + '–' + e });   // phones: shorter, to stay clear of the rows
       return { o, R, rect, lab, lead: link() };
     });
     const r2R = regRect(R2.ch, R2.s, R2.e);
@@ -361,7 +368,7 @@
   const Pe = (key, a, b) => ease(P(key, a, b));
   const op = (n, v) => { if (!n) return; n.style.opacity = v < 0.002 ? '0' : v.toFixed(3); n.style.visibility = v < 0.002 ? 'hidden' : ''; };
   const sop = (n, v) => { n.setAttribute('opacity', v < 0.002 ? 0 : v.toFixed(3)); n.style.visibility = v < 0.002 ? 'hidden' : ''; };
-  const type = (n, k) => { if (n._type) n._type.textContent = n._full.slice(0, Math.round(n._full.length * clamp(k, 0, 1))); };
+  const type = (n, k) => { if (n._type) n._type.textContent = k > 0 ? n._full : ''; };   // whole text, shown with its box
   const drawPath = (p, d, k, alpha) => { if (d !== p._d) { p.setAttribute('d', d); p._d = d; p._len = pathLen(p); } p.style.strokeDasharray = p._len; p.style.strokeDashoffset = p._len * (1 - k); sop(p, k > 0 ? (alpha == null ? 1 : alpha) : 0); };
   const vis = (inK, outK) => inK * (1 - outK);
   const intoBox = b => wide ? hc(E.src[0], E.src[1], b.x - 4, b.cy) : vc(E.src[0], E.src[1], b.x + 30, b.y - 4);
@@ -577,7 +584,6 @@
   build();
   player = X.Player({ stage, ctrl }, SCENES, { render: (T, St) => render(T, St) });
   player.paint();
-  host.append(el('p', { class: 'xp-cap', text: 'Signals, attribution regions, records and all traces are from UCI-HAR test window s1974.' }));
 
   /* review hooks: ?xpt=<seconds> holds the film at that time; ?xptheme=light|dark forces a theme; ?xpsolo hides the rest of the page */
   { const q = location.search, m = q.match(/[?&]xpt=([\d.]+)/), th = q.match(/[?&]xptheme=(light|dark)/);

@@ -133,7 +133,7 @@
         visible = es.some(e => e.isIntersecting);
         if (!visible && playing) pause();
         else if (visible && !playing && !userPaused && !ended && !reduce.matches) play();
-      }, { threshold: 0.45 }).observe(root.stage);
+      }, { threshold: 0.7 }).observe(root.stage);   // start only once most of the stage is on screen
     }
     document.addEventListener('visibilitychange', () => { if (document.hidden && playing) pause(); });
     /* idle frame: the end of chapter 1 (window drawn, its headline shown); autoplay continues from there */
